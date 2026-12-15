@@ -1,0 +1,213 @@
+import type { TacticalPuzzle } from '../types/chessApp';
+
+export const CURATED_PUZZLES: TacticalPuzzle[] = [
+  // ================= BEGINNER =================
+  {
+    id: 'puz-back-rank-mate',
+    title: 'Back Rank Strike',
+    difficulty: 'beginner',
+    rating: 800,
+    theme: 'Back Rank Mate · Mate in 1',
+    fen: '6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1',
+    solutionUci: ['d1d8'],
+    prompt: 'White to move. Deliver checkmate in 1 move.',
+    explanation: 'Rd8# exploits Black’s trapped king behind its unmoved f7, g7, and h7 pawns.',
+  },
+  {
+    id: 'puz-arabian-mate',
+    title: 'Arabian Mate',
+    difficulty: 'beginner',
+    rating: 900,
+    theme: 'Checkmate Pattern · Mate in 1',
+    fen: '7k/8/5NK1/8/8/8/8/R7 w - - 0 1',
+    solutionUci: ['a1a8'],
+    prompt: 'White to move. Coordinate rook and knight for mate in 1.',
+    explanation: 'Ra8# is the classic Arabian Mate: the f6-knight guards g8 and cuts off the h7 escape square.',
+  },
+  {
+    id: 'puz-smothered-1',
+    title: 'Cornered King',
+    difficulty: 'beginner',
+    rating: 950,
+    theme: 'Smothered Mate · Mate in 1',
+    fen: '6rk/6pp/7N/8/8/8/8/6K1 w - - 0 1',
+    solutionUci: ['h6f7'],
+    prompt: 'White to move. Spot the 1-move smothered checkmate.',
+    explanation: 'Nf7# delivers checkmate because Black’s own rook and pawns box in the king completely.',
+  },
+  {
+    id: 'puz-epaulette-mate',
+    title: 'Epaulette Mate',
+    difficulty: 'beginner',
+    rating: 1000,
+    theme: 'Checkmate Pattern · Mate in 1',
+    fen: '3rkr2/8/8/8/8/4Q3/8/6K1 w - - 0 1',
+    solutionUci: ['e3e6'],
+    prompt: 'White to move. Check the king flanked by its own rooks.',
+    explanation: 'Qe6# creates an Epaulette Mate—the d8 and f8 rooks block the king’s side escape squares.',
+  },
+  {
+    id: 'puz-knight-fork-royal',
+    title: 'Royal Fork',
+    difficulty: 'beginner',
+    rating: 1050,
+    theme: 'Knight Fork · Material Win',
+    fen: 'r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1',
+    solutionUci: ['b5c7'],
+    prompt: 'White to move. Win the rook with a double attack.',
+    explanation: 'Nc7+ forks the Black king on e8 and the rook on a8 simultaneously.',
+  },
+  {
+    id: 'puz-pin-win-queen',
+    title: 'Absolute Pin',
+    difficulty: 'beginner',
+    rating: 1100,
+    theme: 'Pin · Material Win',
+    fen: '4k3/3q4/8/8/8/8/2B5/R5K1 w - - 0 1',
+    solutionUci: ['c2a4'],
+    prompt: 'White to move. Pin Black’s queen to its king.',
+    explanation: 'Ba4! pins the Black queen to e8 while being safely defended by the rook on a1.',
+  },
+  {
+    id: 'puz-skewer-queen',
+    title: 'Royal Skewer',
+    difficulty: 'beginner',
+    rating: 1150,
+    theme: 'Skewer · Material Win',
+    fen: '4q3/8/4k3/8/8/8/8/3R2K1 w - - 0 1',
+    solutionUci: ['d1e1'],
+    prompt: 'White to move. Force the king aside to win the queen behind it.',
+    explanation: 'Re1+ skewers the king on e6 and the queen on e8 along the open e-file.',
+  },
+
+  // ================= INTERMEDIATE =================
+  {
+    id: 'puz-promotion-mate',
+    title: 'Promote with Check',
+    difficulty: 'intermediate',
+    rating: 1400,
+    theme: 'Pawn Promotion · Mate in 1',
+    fen: '2r3k1/1P3ppp/8/8/8/8/5PPP/2R3K1 w - - 0 1',
+    solutionUci: ['b7c8q'],
+    prompt: 'White to move. Capture and promote to deliver checkmate.',
+    explanation: 'bxc8=Q# captures the rook, promotes to a queen, and delivers immediate back-rank mate.',
+  },
+  {
+    id: 'puz-philidor-legacy',
+    title: "Philidor's Legacy",
+    difficulty: 'intermediate',
+    rating: 1500,
+    theme: 'Queen Sacrifice · Smothered Mate in 2',
+    fen: '5r1k/6pp/7N/8/8/1Q6/8/6K1 w - - 0 1',
+    solutionUci: ['b3g8', 'f8g8', 'h6f7'],
+    prompt: 'White to move. Force a classic smothered mate in 2.',
+    explanation: '1. Qg8+! forces 1...Rxg8 (since Nh6 covers g8), clearing f7 for 2. Nf7#.',
+  },
+  {
+    id: 'puz-anastasia-mate',
+    title: "Anastasia's Mate",
+    difficulty: 'intermediate',
+    rating: 1550,
+    theme: 'Queen Sacrifice · Mate in 2',
+    fen: '5r1k/4N1pp/8/8/8/8/7Q/2K1R3 w - - 0 1',
+    solutionUci: ['h2h7', 'h8h7', 'e1h1'],
+    prompt: 'White to move. Sacrifice the queen to open the h-file.',
+    explanation: '1. Qxh7+! Kxh7 2. Rh1# traps the Black king on the h-file while the e7-knight seals g8 and g6.',
+  },
+  {
+    id: 'puz-boden-mate',
+    title: 'Criss-Cross Bishops',
+    difficulty: 'intermediate',
+    rating: 1600,
+    theme: "Boden's Mate · Mate in 2",
+    fen: '2kr4/1p1n4/2p5/8/5B2/2Q5/4B3/6K1 w - - 0 1',
+    solutionUci: ['c3c6', 'b7c6', 'e2a6'],
+    prompt: 'White to move. Sacrifice the queen to clear the intersecting bishop diagonals.',
+    explanation: '1. Qxc6+! bxc6 2. Ba6# delivers Boden’s Mate with crossing bishops.',
+  },
+  {
+    id: 'puz-deflection-white',
+    title: 'Queen Deflection',
+    difficulty: 'intermediate',
+    rating: 1650,
+    theme: 'Deflection · Mate in 2',
+    fen: '3q2k1/5ppp/8/8/8/4Q3/5PPP/4R1K1 w - - 0 1',
+    solutionUci: ['e3e8', 'd8e8', 'e1e8'],
+    prompt: 'White to move. Lure away the defender of e8.',
+    explanation: '1. Qe8+! forces 1...Qxe8, allowing 2. Rxe8# on the back rank.',
+  },
+  {
+    id: 'puz-black-backrank-2',
+    title: 'Black Counter-Strike',
+    difficulty: 'intermediate',
+    rating: 1700,
+    theme: 'Deflection · Mate in 2',
+    fen: '4r1k1/5ppp/8/8/8/4q3/5PPP/3R2K1 b - - 0 1',
+    solutionUci: ['e3e1', 'd1e1', 'e8e1'],
+    prompt: 'Black to move. Overload White’s back-rank defense.',
+    explanation: '1...Qe1+! draws the d1-rook off the back rank for 2...Rxe1#.',
+  },
+
+  // ================= ADVANCED =================
+  {
+    id: 'puz-discovered-attack',
+    title: 'Discovered Crossfire',
+    difficulty: 'advanced',
+    rating: 1900,
+    theme: 'Discovered Check · Material Win',
+    fen: '4k3/8/8/7q/4B3/8/8/4R1K1 w - - 0 1',
+    solutionUci: ['e4g6'],
+    prompt: 'White to move. Unleash a discovered check that wins the queen.',
+    explanation: '1. Bg6+! unveils check from the e1-rook while simultaneously attacking Black’s queen on h5.',
+  },
+  {
+    id: 'puz-opera-mate',
+    title: 'Opera House Finale',
+    difficulty: 'advanced',
+    rating: 2000,
+    theme: 'Queen Sacrifice · Mate in 2',
+    fen: '4kb2/p2n1ppp/8/6B1/8/1Q6/8/3R2K1 w - - 0 1',
+    solutionUci: ['b3b8', 'd7b8', 'd1d8'],
+    prompt: 'White to move. Execute Morphy’s immortal queen sacrifice.',
+    explanation: '1. Qb8+! Nxb8 2. Rd8# exploits the bishop control of e7 and Black’s boxed-in king.',
+  },
+  {
+    id: 'puz-black-deflect-queen',
+    title: 'Decoy Sacrifice',
+    difficulty: 'advanced',
+    rating: 2050,
+    theme: 'Queen Sacrifice · Mate in 2',
+    fen: '3r2k1/5ppp/8/8/8/3q4/5PPP/1R1R2K1 b - - 0 1',
+    solutionUci: ['d3d1', 'b1d1', 'd8d1'],
+    prompt: 'Black to move. Shatter White’s doubled rooks on the first rank.',
+    explanation: '1...Qxd1+! forces 2. Rxd1, after which 2...Rxd1# is checkmate.',
+  },
+  {
+    id: 'puz-backrank-cascade-3',
+    title: 'Triple Back-Rank Cascade',
+    difficulty: 'advanced',
+    rating: 2200,
+    theme: 'Combination · Mate in 3',
+    fen: '2rr2k1/5ppp/8/8/8/4Q3/4RPPP/4R1K1 w - - 0 1',
+    solutionUci: ['e3e8', 'd8e8', 'e2e8', 'c8e8', 'e1e8'],
+    prompt: 'White to move. Calculate the forced 3-move back-rank combination.',
+    explanation: '1. Qe8+! Rxe8 2. Rxe8+! Rxe8 3. Rxe8# systematically clears every defender from e8.',
+  },
+];
+
+export function getDailyPuzzle(date: Date = new Date()): {
+  puzzle: TacticalPuzzle;
+  dateKey: string;
+} {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  const dateKey = `${year}-${month}-${day}`;
+
+  const seed = year * 10000 + (date.getMonth() + 1) * 100 + date.getDate();
+  const idx = seed % CURATED_PUZZLES.length;
+  return {
+    puzzle: CURATED_PUZZLES[idx],
+    dateKey,
+  };
+}

@@ -1,0 +1,6 @@
+{
+  "name": "StockMax Chess",
+  "description": "Mobile-first chess arena and analysis engine with Stockfish 400–3650 Elo bots, AI Clash mode, PGN/FEN import, and unlimited Game Review.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

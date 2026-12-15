@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#161512"/>
+  <rect x="28" y="28" width="456" height="456" rx="92" fill="#262421" stroke="#00d4ff" stroke-opacity="0.35" stroke-width="8"/>
+  <!-- Subtle 2x2 chess square motif -->
+  <rect x="96" y="96" width="160" height="160" rx="16" fill="#2e2b27"/>
+  <rect x="256" y="256" width="160" height="160" rx="16" fill="#2e2b27"/>
+  <!-- Bold Staunton Knight / Crown silhouette -->
+  <g fill="#f3f2ef" stroke="#00d4ff" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 164,388 L 356,388 L 356,352 L 164,352 Z"/>
+    <path d="M 184,352 C 186,282 238,274 234,218 C 216,232 192,248 168,252 C 150,255 138,242 140,224 C 143,194 176,144 202,126 L 204,98 L 236,118 C 254,108 268,94 276,94 C 284,94 282,116 282,116 C 344,126 376,184 366,352 Z"/>
+  </g>
+  <circle cx="212" cy="176" r="10" fill="#161512"/>
+</svg>
