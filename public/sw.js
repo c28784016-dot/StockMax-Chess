@@ -1,5 +1,5 @@
 /* StockMax Chess Service Worker — App Shell Cache (Safe for CDN/WASM Workers) */
-const CACHE_NAME = 'stockmax-chess-shell-v3';
+const CACHE_NAME = 'stockmax-chess-shell-v4';
 
 const CORE_SHELL_ASSETS = [
   '/',
@@ -10,6 +10,8 @@ const CORE_SHELL_ASSETS = [
   '/pwa-512x512.png',
   '/pwa-maskable-512x512.png',
   '/apple-touch-icon.png',
+  '/favicon-32x32.png',
+  '/favicon-16x16.png',
 ];
 
 self.addEventListener('install', (event) => {
