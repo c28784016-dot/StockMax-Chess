@@ -33,9 +33,13 @@ export const EvalBar: React.FC<EvalBarProps> = ({
   const topPercent = topIsWhite ? whitePercent : 100 - whitePercent;
   const bottomPercent = 100 - topPercent;
 
+  const displayText = label.replace('+', '');
+  const isLongScore = displayText.length >= 5; // e.g. -12.3, -M12
+  const isMediumScore = displayText.length === 4; // e.g. -4.9, 12.5
+
   return (
     <div
-      className="relative w-5 sm:w-6 h-full rounded-none sm:rounded-[3px] overflow-hidden border border-white/10 bg-[#1c1a17] select-none shrink-0 flex flex-col"
+      className="relative w-7 sm:w-8 min-w-[28px] sm:min-w-[32px] h-full rounded-none sm:rounded-[3px] overflow-hidden border border-white/10 bg-[#1c1a17] select-none shrink-0 flex flex-col"
       title={`Engine Evaluation: ${label}`}
       aria-label={`Evaluation bar: ${label}`}
     >
@@ -57,9 +61,15 @@ export const EvalBar: React.FC<EvalBarProps> = ({
       {/* Midline tick */}
       <div className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-[#00d4ff]/35" />
 
-      {/* Score label positioned in winning side's end */}
+      {/* Score label positioned in winning side's end without horizontal clipping */}
       <span
-        className={`pointer-events-none absolute inset-x-0 text-center font-mono text-[9px] sm:text-[10px] font-bold tracking-tight tabular-nums leading-none px-0.5 ${
+        className={`pointer-events-none absolute inset-x-0 flex items-center justify-center text-center font-mono font-bold tracking-tighter tabular-nums leading-none px-0.5 whitespace-nowrap ${
+          isLongScore
+            ? 'text-[8.5px] sm:text-[9.5px]'
+            : isMediumScore
+              ? 'text-[9px] sm:text-[10px]'
+              : 'text-[9.5px] sm:text-[10.5px]'
+        } ${
           whiteWinning
             ? flipped
               ? 'top-1.5 text-[#1b1a17]'
@@ -69,7 +79,7 @@ export const EvalBar: React.FC<EvalBarProps> = ({
               : 'top-1.5 text-[#f3f2ef]'
         }`}
       >
-        {label.replace('+', '')}
+        {displayText}
       </span>
     </div>
   );

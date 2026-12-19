@@ -3251,7 +3251,7 @@ export default function App() {
             }`}
           >
             {effectiveShowEvalBar && (
-              <div className="flex flex-col">
+              <div className="flex flex-col shrink-0">
                 <EvalBar
                   scoreCp={liveEval.scoreCp}
                   mate={liveEval.mate}
