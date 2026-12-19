@@ -1,5 +1,5 @@
 /* StockMax Chess Service Worker — App Shell Cache (Safe for CDN/WASM Workers) */
-const CACHE_NAME = 'stockmax-chess-shell-v2';
+const CACHE_NAME = 'stockmax-chess-shell-v3';
 
 const CORE_SHELL_ASSETS = [
   '/',
@@ -14,7 +14,14 @@ const CORE_SHELL_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_SHELL_ASSETS)).catch(() => undefined)
+    caches
+      .open(CACHE_NAME)
+      .then((cache) =>
+        Promise.allSettled(
+          CORE_SHELL_ASSETS.map((assetUrl) => cache.add(new Request(assetUrl, { cache: 'reload' })))
+        )
+      )
+      .catch(() => undefined)
   );
   self.skipWaiting();
 });
@@ -44,6 +51,15 @@ self.addEventListener('fetch', (event) => {
   // or non-http(s) schemes (blob:, data:, chrome-extension:)
   if (url.origin !== self.location.origin) return;
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+
+  // Always bypass service worker script itself and Vite dev internals
+  if (
+    url.pathname === '/sw.js' ||
+    url.pathname.startsWith('/@') ||
+    url.pathname.startsWith('/node_modules/')
+  ) {
+    return;
+  }
 
   // Navigation requests: Network-first with offline fallback to cached index.html
   if (request.mode === 'navigate') {

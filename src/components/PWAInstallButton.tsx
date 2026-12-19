@@ -15,11 +15,11 @@ export const PWAInstallButton: React.FC = () => {
       <button
         type="button"
         onClick={install}
-        className="px-1.5 py-1 sm:px-2.5 sm:py-1.5 rounded-lg bg-[#262421] hover:bg-[#33302c] border border-white/12 text-[11px] sm:text-xs font-semibold text-[#e5e2dc] hover:text-white flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 touch-manipulation"
+        className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-[#262421] hover:bg-[#33302c] border border-[#00d4ff]/35 text-xs font-semibold text-[#e5e2dc] hover:text-white flex items-center justify-center gap-2 transition-colors whitespace-nowrap touch-manipulation"
         title="Install StockMax Chess as an app"
       >
-        <Download className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#00d4ff]" />
-        <span className="hidden md:inline">Install</span>
+        <Download className="w-4 h-4 text-[#00d4ff] shrink-0" />
+        <span>Install StockMax App</span>
       </button>
     );
   }
@@ -30,11 +30,11 @@ export const PWAInstallButton: React.FC = () => {
         <button
           type="button"
           onClick={() => setShowIOSGuide(true)}
-          className="px-1.5 py-1 sm:px-2.5 sm:py-1.5 rounded-lg bg-[#262421] hover:bg-[#33302c] border border-white/12 text-[11px] sm:text-xs font-semibold text-[#e5e2dc] hover:text-white flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 touch-manipulation"
+          className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-[#262421] hover:bg-[#33302c] border border-[#00d4ff]/35 text-xs font-semibold text-[#e5e2dc] hover:text-white flex items-center justify-center gap-2 transition-colors whitespace-nowrap touch-manipulation"
           title="Install on iPhone or iPad"
         >
-          <Download className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#00d4ff]" />
-          <span className="hidden md:inline">Install</span>
+          <Download className="w-4 h-4 text-[#00d4ff] shrink-0" />
+          <span>Install on iPhone / iPad</span>
         </button>
 
         {showIOSGuide && (
