@@ -403,7 +403,7 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
           {/* Piece Style Selector (below Board Theme) */}
           <div className="pt-3 border-t border-white/10 space-y-2.5">
             <p className="text-xs font-semibold text-[#9e9a92] px-1">Piece Style</p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               {PIECE_STYLE_OPTIONS.map((opt) => {
                 const active = pieceStyle === opt.key;
                 return (
@@ -411,7 +411,7 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
                     key={opt.key}
                     type="button"
                     onClick={() => onSelectPieceStyle(opt.key)}
-                    className={`min-h-[56px] px-2.5 py-2 rounded-xl text-xs font-semibold flex flex-col items-center justify-center gap-1 border transition-colors whitespace-nowrap touch-manipulation last:col-span-2 sm:last:col-span-3 ${
+                    className={`min-h-[56px] px-2.5 py-2 rounded-xl text-xs font-semibold flex flex-col items-center justify-center gap-1 border transition-colors whitespace-nowrap touch-manipulation ${
                       active
                         ? 'bg-white/10 border-[#00d4ff] text-white'
                         : 'bg-[#262421] border-white/8 text-[#b8b4ac] hover:text-white'

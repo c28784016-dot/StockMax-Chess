@@ -491,17 +491,16 @@ export default function App() {
         saved === 'classic' ||
         saved === 'neo' ||
         saved === 'alpha' ||
-        saved === 'clean2d' ||
         saved === 'raised3d' ||
-        saved === 'illustrated2d' ||
-        saved === 'marble3d'
+        saved === 'modern3d' ||
+        saved === 'illustrated2d'
       ) {
         return saved;
       }
     } catch {
       // Ignore storage access errors
     }
-    return 'classic';
+    return 'modern3d';
   });
   const [muted, setMuted] = useState<boolean>(false);
   const [volume, setVolume] = useState<number>(() => {
@@ -3244,23 +3243,37 @@ export default function App() {
             />
           </div>
 
-          {/* Toggleable Eval Bar + Full-Width 8x8 Flat 2D Board */}
+          {/* Mobile Horizontal Eval Bar (Full-Width Slim Bar Directly Above Chessboard) */}
+          {effectiveShowEvalBar && (
+            <div className="sm:hidden w-full px-0 mb-1">
+              <EvalBar
+                scoreCp={liveEval.scoreCp}
+                mate={liveEval.mate}
+                flipped={flipped}
+                orientation="horizontal"
+              />
+            </div>
+          )}
+
+          {/* Toggleable Eval Bar (Desktop) + Full-Width 8x8 Flat 2D Board */}
           <div
             className={`flex items-stretch ${
-              effectiveShowEvalBar ? 'gap-1 sm:gap-1.5 px-0.5 sm:px-0' : 'px-0'
-            }`}
+              effectiveShowEvalBar ? 'sm:gap-1.5' : ''
+            } px-0`}
           >
+            {/* Desktop Vertical Eval Bar */}
             {effectiveShowEvalBar && (
-              <div className="flex flex-col shrink-0">
+              <div className="hidden sm:flex flex-col shrink-0">
                 <EvalBar
                   scoreCp={liveEval.scoreCp}
                   mate={liveEval.mate}
                   flipped={flipped}
+                  orientation="vertical"
                 />
               </div>
             )}
 
-            <div className="relative flex-1 min-w-0">
+            <div className="relative flex-1 min-w-0 w-full">
               <ChessBoard
                 fen={currentFen}
                 theme={theme}

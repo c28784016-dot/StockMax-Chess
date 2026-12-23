@@ -21,7 +21,7 @@ export const SOUND_PACK_OPTIONS: Array<{
 
 export type BoardThemeKey = 'green' | 'wood' | 'blue';
 
-export type PieceStyleKey = 'classic' | 'neo' | 'alpha' | 'clean2d' | 'raised3d' | 'illustrated2d' | 'marble3d';
+export type PieceStyleKey = 'classic' | 'neo' | 'alpha' | 'raised3d' | 'modern3d' | 'illustrated2d';
 
 export const PIECE_STYLE_OPTIONS: Array<{
   key: PieceStyleKey;
@@ -30,10 +30,9 @@ export const PIECE_STYLE_OPTIONS: Array<{
   { key: 'classic', label: 'Classic' },
   { key: 'neo', label: 'Neo' },
   { key: 'alpha', label: 'Alpha' },
-  { key: 'clean2d', label: 'Clean 2D' },
   { key: 'raised3d', label: 'Raised 3D' },
+  { key: 'modern3d', label: '3D Modern' },
   { key: 'illustrated2d', label: 'Illustrated 2D' },
-  { key: 'marble3d', label: 'Marble 3D' },
 ];
 
 export type TimeControlKey =

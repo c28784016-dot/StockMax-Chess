@@ -47,7 +47,7 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
   onMoveAttempt,
 }) => {
   const pieceStyle = usePieceStyle();
-  const squarePaddingClass = pieceStyle === 'marble3d' ? 'p-[1.5%]' : 'p-[4.5%]';
+  const squarePaddingClass = pieceStyle === 'modern3d' ? 'p-0' : 'p-[4.5%]';
   const boardRef = useRef<HTMLDivElement | null>(null);
   const [selectedSquare, setSelectedSquare] = useState<Square | null>(null);
   const [pendingPromotion, setPendingPromotion] = useState<{
@@ -266,7 +266,7 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
                 onPointerUp={(e) => handleSquarePointerUp(e, sq)}
                 onPointerCancel={() => setDragState(null)}
                 style={{ backgroundColor: bg }}
-                className={`relative flex items-center justify-center w-full h-full ${squarePaddingClass} select-none focus:outline-none touch-manipulation`}
+                className={`relative overflow-hidden flex items-center justify-center w-full h-full ${squarePaddingClass} select-none focus:outline-none touch-manipulation`}
                 aria-label={`Square ${sq}${piece ? ` ${piece.color === 'w' ? 'White' : 'Black'} ${piece.type}` : ''}`}
               >
                 {/* King in check crisp flat alert */}

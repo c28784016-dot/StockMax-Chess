@@ -848,30 +848,29 @@ export const ILLUSTRATED_2D_PIECES = {
   bK: ibK,
 } as const;
 
-const MARBLE_3D_SRCS: Record<string, string> = {
-  wK: '/assets/pieces/marble3d/wK.png',
-  wQ: '/assets/pieces/marble3d/wQ.png',
-  wR: '/assets/pieces/marble3d/wR.png',
-  wB: '/assets/pieces/marble3d/wB.png',
-  wN: '/assets/pieces/marble3d/wN.png',
-  wP: '/assets/pieces/marble3d/wP.png',
-  bK: '/assets/pieces/marble3d/bK.png',
-  bQ: '/assets/pieces/marble3d/bQ.png',
-  bR: '/assets/pieces/marble3d/bR.png',
-  bB: '/assets/pieces/marble3d/bB.png',
-  bN: '/assets/pieces/marble3d/bN.png',
-  bP: '/assets/pieces/marble3d/bP.png',
+const MODERN_3D_SRCS: Record<string, string> = {
+  wK: '/assets/pieces/modern3d/wK.png',
+  wQ: '/assets/pieces/modern3d/wQ.png',
+  wR: '/assets/pieces/modern3d/wR.png',
+  wB: '/assets/pieces/modern3d/wB.png',
+  wN: '/assets/pieces/modern3d/wN.png',
+  wP: '/assets/pieces/modern3d/wP.png',
+  bK: '/assets/pieces/modern3d/bK.png',
+  bQ: '/assets/pieces/modern3d/bQ.png',
+  bR: '/assets/pieces/modern3d/bR.png',
+  bB: '/assets/pieces/modern3d/bB.png',
+  bN: '/assets/pieces/modern3d/bN.png',
+  bP: '/assets/pieces/modern3d/bP.png',
 };
 
 /**
- * 7 distinct chess piece sets:
+ * 6 distinct chess piece sets:
  * - classic: Traditional Staunton / Cburnett tournament vector set
  * - neo: Smooth, rounded modern 2D tournament pieces (Chess.com Neo inspired)
  * - alpha: Sharp, bold 2D club-style geometric pieces
- * - clean2d: High-contrast flat 2D Staunton silhouettes with 2.4px crisp outlines & readable internal cut-outs
  * - raised3d: 3D base elevation shadow, stepped pedestal bevel, and specular highlights
+ * - modern3d: 3D sculpted white marble with royal blue/gold accents & dark metallic with crimson/gold accents
  * - illustrated2d: Royal blue & burnished gold illuminated Staunton set with split-tone facets
- * - marble3d: Realistic white & dark charcoal marble pieces with brushed brass accents
  */
 export const ChessPiece: React.FC<ChessPieceProps> = ({
   type,
@@ -896,22 +895,16 @@ export const ChessPiece: React.FC<ChessPieceProps> = ({
               : 'King'
   }`;
 
-  if (activeStyle === 'marble3d') {
-    const marbleKey = `${color}${type.toUpperCase()}`;
+  if (activeStyle === 'modern3d') {
+    const modernKey = `${color}${type.toUpperCase()}`;
     return (
       <img
-        src={MARBLE_3D_SRCS[marbleKey]}
+        src={MODERN_3D_SRCS[modernKey]}
         alt={pieceLabel}
         draggable={false}
-        className={`${className} object-contain select-none pointer-events-none drop-shadow-[0_2px_2px_rgba(0,0,0,0.34)]`}
+        className={`${className} max-w-full max-h-full object-contain object-center select-none pointer-events-none drop-shadow-[0_1px_2px_rgba(15,20,30,0.34)]`}
       />
     );
-  }
-
-  if (activeStyle === 'clean2d') {
-    const cleanKey = `${color}${type.toUpperCase()}` as keyof typeof CLEAN_2D_PIECES;
-    const CleanPieceComponent = CLEAN_2D_PIECES[cleanKey];
-    return <CleanPieceComponent className={className} />;
   }
 
   if (activeStyle === 'illustrated2d') {

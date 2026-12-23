@@ -5,6 +5,7 @@ interface EvalBarProps {
   scoreCp: number; // White perspective centipawns
   mate: number | null; // White perspective mate in N
   flipped: boolean;
+  orientation?: 'vertical' | 'horizontal';
   isEvaluating?: boolean;
 }
 
@@ -12,6 +13,7 @@ export const EvalBar: React.FC<EvalBarProps> = ({
   scoreCp,
   mate,
   flipped,
+  orientation = 'vertical',
 }) => {
   // Convert centipawns/mate to White fill percentage (5%..95%, or 0%/100% for mate)
   let whitePercent = 50;
@@ -27,15 +29,59 @@ export const EvalBar: React.FC<EvalBarProps> = ({
   const label = formatEvalDisplay(scoreCp, mate);
   const whiteWinning = mate !== null ? mate > 0 : scoreCp >= 0;
 
+  const displayText = label.replace('+', '');
+  const isLongScore = displayText.length >= 5; // e.g. -12.3, -M12
+  const isMediumScore = displayText.length === 4; // e.g. -4.9, 12.5
+
+  if (orientation === 'horizontal') {
+    const leftIsWhite = !flipped;
+    const leftPercent = leftIsWhite ? whitePercent : 100 - whitePercent;
+    const rightPercent = 100 - leftPercent;
+    const winningSideIsLeft = whiteWinning ? leftIsWhite : !leftIsWhite;
+    const textColor = whiteWinning ? 'text-[#1b1a17]' : 'text-[#f3f2ef]';
+    const horizontalDisplayText = label;
+
+    return (
+      <div
+        className="relative w-full h-3.5 sm:h-4 rounded-[3px] overflow-hidden border border-white/10 bg-[#1c1a17] select-none flex items-stretch shrink-0 shadow-inner"
+        title={`Engine Evaluation: ${label}`}
+        aria-label={`Evaluation bar: ${label}`}
+      >
+        {/* Left half */}
+        <div
+          className={`h-full transition-all duration-300 ease-out ${
+            leftIsWhite ? 'bg-[#eeece6]' : 'bg-[#252320]'
+          }`}
+          style={{ width: `${leftPercent}%` }}
+        />
+        {/* Right half */}
+        <div
+          className={`h-full transition-all duration-300 ease-out ${
+            leftIsWhite ? 'bg-[#252320]' : 'bg-[#eeece6]'
+          }`}
+          style={{ width: `${rightPercent}%` }}
+        />
+
+        {/* Center 50% guideline tick */}
+        <div className="pointer-events-none absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-[#00d4ff]/40 z-10" />
+
+        {/* Score label positioned inside winning side's bar without horizontal clipping */}
+        <span
+          className={`pointer-events-none absolute inset-y-0 ${
+            winningSideIsLeft ? 'left-2.5' : 'right-2.5'
+          } flex items-center z-20 font-mono text-[10px] font-bold tracking-tight tabular-nums leading-none select-none ${textColor}`}
+        >
+          {horizontalDisplayText}
+        </span>
+      </div>
+    );
+  }
+
   // When not flipped: Black at top, White at bottom.
   // When flipped: White at top, Black at bottom.
   const topIsWhite = flipped;
   const topPercent = topIsWhite ? whitePercent : 100 - whitePercent;
   const bottomPercent = 100 - topPercent;
-
-  const displayText = label.replace('+', '');
-  const isLongScore = displayText.length >= 5; // e.g. -12.3, -M12
-  const isMediumScore = displayText.length === 4; // e.g. -4.9, 12.5
 
   return (
     <div

@@ -88,137 +88,49 @@ export function getBotProfile(rating: number, personality: BotPersonality): BotS
     };
   }
 
-  if (clamped > 2200) {
-    // 2201..2999: Advanced master to Grandmaster
-    const tMid = (clamped - 2200) / (3000 - 2200);
-    return {
-      skillLevel: Math.min(20, Math.round(17 + tMid * 3)),
-      depth: Math.round(10 + tMid * 6), // 10..16
-      movetimeMs: Math.round(650 + tMid * 650), // 650..1300
-      multiPV: clamped >= 2700 ? 1 : personality === 'balanced' ? 1 : 2,
-      blunderProb: 0,
-      maxCpDrop: 0,
-      contempt,
-      candidateWeights: [1.0],
-    };
-  }
-
-  // Realistic low-Elo tuning for StockMax 400 through 800
-  if (clamped <= 800) {
-    if (clamped <= 500) {
-      // 400..500: Depth 1-2, Skill Level 0-1, movetime 80-115ms, MultiPV 5
-      const t = (clamped - 400) / 100; // 0..1
-      const depth = clamped <= 450 ? 1 : 2;
-      const skillLevel = clamped <= 450 ? 0 : 1;
-      const movetimeMs = Math.round(80 + t * 35);
-      const blunderProb = 0.38 - t * 0.08; // 0.38 at 400 -> 0.30 at 500
-      const maxCpDrop = Math.round(650 - t * 100);
-      // Weight move selection away from #1 (only 15%..22% on #1, 78%..85% on 2nd-5th)
-      const w0 = 0.15 + t * 0.07;
-      const w1 = 0.30 + t * 0.02;
-      const w2 = 0.25 - t * 0.01;
-      const w3 = 0.18 - t * 0.04;
-      const w4 = 0.12 - t * 0.04;
-      return {
-        skillLevel,
-        depth,
-        movetimeMs,
-        multiPV: 5,
-        blunderProb,
-        maxCpDrop,
-        contempt: 0,
-        candidateWeights: [w0, w1, w2, w3, w4],
-      };
-    }
-
-    if (clamped <= 700) {
-      // 501..700: Depth 2-3, Skill Level 1-2, movetime 115-170ms, MultiPV 5..4
-      const t = (clamped - 500) / 200; // 0..1
-      const depth = clamped <= 600 ? 2 : 3;
-      const skillLevel = clamped <= 600 ? 1 : 2;
-      const movetimeMs = Math.round(115 + t * 55);
-      const blunderProb = 0.30 - t * 0.12; // 0.30 at 500 -> 0.18 at 700
-      const maxCpDrop = Math.round(550 - t * 150);
-      const w0 = 0.22 + t * 0.18; // 0.22 -> 0.40
-      const w1 = 0.32;
-      const w2 = 0.24 - t * 0.06;
-      const w3 = 0.14 - t * 0.04;
-      const w4 = Math.max(0.01, 0.08 - t * 0.07);
-      return {
-        skillLevel,
-        depth,
-        movetimeMs,
-        multiPV: clamped <= 600 ? 5 : 4,
-        blunderProb,
-        maxCpDrop,
-        contempt: 0,
-        candidateWeights: clamped <= 600 ? [w0, w1, w2, w3, w4] : [w0, w1, w2, w3],
-      };
-    }
-
-    // 701..800: Depth 3-4, Skill Level 2-3, movetime 170-220ms, MultiPV 4
-    const t = (clamped - 700) / 100; // 0..1
-    const depth = clamped <= 750 ? 3 : 4;
-    const skillLevel = clamped <= 750 ? 2 : 3;
-    const movetimeMs = Math.round(170 + t * 50);
-    const blunderProb = 0.18 - t * 0.06; // 0.18 at 700 -> 0.12 at 800
-    const maxCpDrop = Math.round(400 - t * 80);
-    const w0 = 0.40 + t * 0.10; // 0.40 -> 0.50
-    const w1 = 0.32 - t * 0.02; // 0.32 -> 0.30
-    const w2 = 0.18 - t * 0.04; // 0.18 -> 0.14
-    const w3 = 0.10 - t * 0.04; // 0.10 -> 0.06
+  // Realistic beginner tuning for StockMax 400 through 700
+  // Very shallow search depth (1-2), low Skill Level (0-1), high blunder/mistake rate,
+  // strong weighting away from the #1 Stockfish line so pieces hang & threats are missed.
+  if (clamped <= 700) {
+    const t = (clamped - 400) / 300; // 0..1
+    const depth = clamped <= 500 ? 1 : 2;
+    const skillLevel = clamped <= 550 ? 0 : 1;
+    const movetimeMs = Math.round(70 + t * 60); // 70..130ms
+    const blunderProb = 0.48 - t * 0.22; // 0.48 at 400 -> 0.26 at 700
+    const maxCpDrop = Math.round(950 - t * 350); // 950 at 400 -> 600 at 700
+    // Heavily weight away from #1 (only 12%..28% on #1, 72%..88% on 2nd-5th)
+    const w0 = 0.12 + t * 0.16;
+    const w1 = 0.24 + t * 0.04;
+    const w2 = 0.26 - t * 0.04;
+    const w3 = 0.22 - t * 0.08;
+    const w4 = 0.16 - t * 0.08;
     return {
       skillLevel,
       depth,
       movetimeMs,
-      multiPV: 4,
+      multiPV: 5,
       blunderProb,
       maxCpDrop,
       contempt: 0,
-      candidateWeights: [w0, w1, w2, w3],
+      candidateWeights: [w0, w1, w2, w3, w4],
     };
   }
 
-  // 801..1000: Club Beginner (StockMax 900 & 1000)
-  // Depth 3-4, Skill Level 3-5, movetime 180-240ms, MultiPV 4
-  // Weights move selection so 2nd-4th candidate moves are played ~45-50% of the time
-  if (clamped <= 1000) {
-    const t = (clamped - 800) / 200; // 0..1
-    const depth = clamped <= 950 ? 3 : 4;
-    const skillLevel = Math.round(3 + t * 2); // 3..5
-    const movetimeMs = Math.round(180 + t * 60); // 180..240ms
-    const blunderProb = 0.11 - t * 0.04; // 0.11 at 800 -> 0.07 at 1000
-    const maxCpDrop = Math.round(320 - t * 100); // 320 -> 220
-    const w0 = 0.48 + t * 0.10; // 0.48 -> 0.58
-    const w1 = 0.30 - t * 0.06; // 0.30 -> 0.24
-    const w2 = 0.14 - t * 0.02; // 0.14 -> 0.12
-    const w3 = 0.08 - t * 0.02; // 0.08 -> 0.06
-    return {
-      skillLevel,
-      depth,
-      movetimeMs,
-      multiPV: 4,
-      blunderProb,
-      maxCpDrop,
-      contempt,
-      candidateWeights: [w0, w1, w2, w3],
-    };
-  }
-
-  // 1001..1200: Novice Club Player (StockMax 1100 & 1200)
-  // Depth 5-6, Skill Level 6-8, movetime 250-320ms, MultiPV 4..3
-  if (clamped <= 1200) {
-    const t = (clamped - 1000) / 200; // 0..1
-    const depth = clamped <= 1100 ? 5 : 6;
-    const skillLevel = Math.round(5 + t * 3); // 5..8
-    const movetimeMs = Math.round(250 + t * 70); // 250..320ms
-    const blunderProb = 0.07 - t * 0.03; // 0.07 -> 0.04
-    const maxCpDrop = Math.round(220 - t * 70); // 220 -> 150
-    const multiPV = clamped <= 1150 ? 4 : 3;
+  // Realistic casual tuning for StockMax 800 through 1100 (covers 701..1100)
+  // Shallow search depth (2-4), low-to-modest Skill Level (1-4), noticeable mistake/blunder rate,
+  // misses 2-move forks/pins occasionally.
+  if (clamped <= 1100) {
+    const t = (clamped - 700) / 400; // 0..1
+    const depth = clamped <= 850 ? 2 : clamped <= 1000 ? 3 : 4;
+    const skillLevel = Math.round(1 + t * 3); // 1..4
+    const movetimeMs = Math.round(135 + t * 85); // 135..220ms
+    const blunderProb = 0.25 - t * 0.11; // 0.25 at 700 -> 0.14 at 1100
+    const maxCpDrop = Math.round(520 - t * 200); // 520 -> 320
+    const multiPV = clamped <= 900 ? 5 : 4;
     const weights =
-      multiPV === 4
-        ? [0.62 + t * 0.08, 0.23 - t * 0.04, 0.10 - t * 0.02, 0.05 - t * 0.02]
-        : [0.70 + t * 0.06, 0.21 - t * 0.04, 0.09 - t * 0.02];
+      multiPV === 5
+        ? [0.30 + t * 0.14, 0.28, 0.21 - t * 0.04, 0.13 - t * 0.04, Math.max(0.04, 0.08 - t * 0.06)]
+        : [0.38 + t * 0.12, 0.28 - t * 0.02, 0.21 - t * 0.05, 0.13 - t * 0.05];
     return {
       skillLevel,
       depth,
@@ -226,23 +138,52 @@ export function getBotProfile(rating: number, personality: BotPersonality): BotS
       multiPV,
       blunderProb,
       maxCpDrop,
-      contempt,
+      contempt: clamped <= 900 ? 0 : Math.round(contempt * 0.4),
       candidateWeights: weights,
     };
   }
 
-  // 1201..1400: Intermediate Club Player (StockMax 1300 & 1400)
-  // Depth 7-8, Skill Level 8-10, movetime 330-420ms, MultiPV 3
-  if (clamped <= 1400) {
-    const t = (clamped - 1200) / 200; // 0..1
-    const depth = clamped <= 1300 ? 7 : 8;
-    const skillLevel = Math.round(8 + t * 2); // 8..10
-    const movetimeMs = Math.round(330 + t * 90); // 330..420ms
-    const blunderProb = 0.04 - t * 0.02; // 0.04 -> 0.02
-    const maxCpDrop = Math.round(150 - t * 50); // 150 -> 100
-    const w0 = 0.77 + t * 0.06; // 0.77 -> 0.83
-    const w1 = 0.16 - t * 0.04; // 0.16 -> 0.12
-    const w2 = 0.07 - t * 0.02; // 0.07 -> 0.05
+  // Realistic club/intermediate tuning for StockMax 1200 through 1600 (covers 1101..1600)
+  // Controlled depth (4-6), Skill Level (4-8), MultiPV 3-4 with randomness weighting so they
+  // don't robotically play #1 Stockfish moves and make occasional inaccuracies/mistakes in sharp lines.
+  if (clamped <= 1600) {
+    const t = (clamped - 1100) / 500; // 0..1
+    const depth = clamped <= 1300 ? 4 : clamped <= 1500 ? 5 : 6;
+    const skillLevel = Math.round(4 + t * 4); // 4..8
+    const movetimeMs = Math.round(220 + t * 120); // 220..340ms
+    const blunderProb = 0.135 - t * 0.075; // 0.135 near 1100 -> 0.06 at 1600
+    const maxCpDrop = Math.round(270 - t * 120); // 270 -> 150
+    const multiPV = clamped <= 1450 ? 4 : 3;
+    const weights =
+      multiPV === 4
+        ? [0.48 + t * 0.16, 0.28 - t * 0.06, 0.15 - t * 0.05, 0.09 - t * 0.05]
+        : [0.64 + (t - 0.7) * 0.20, 0.24 - (t - 0.7) * 0.10, 0.12 - (t - 0.7) * 0.10];
+    return {
+      skillLevel,
+      depth,
+      movetimeMs,
+      multiPV,
+      blunderProb,
+      maxCpDrop,
+      contempt: Math.round(contempt * 0.65),
+      candidateWeights: weights,
+    };
+  }
+
+  // Realistic club/expert tuning for StockMax 1700 through 1900 (covers 1601..1950, including 1850)
+  // Moderate depth cap (6-8), Skill Level (8-12), MultiPV 3 with move-selection variance so ACPL
+  // sits at human club/expert range (~40-65 in sharp games) instead of ~19 ACPL / 93%+ engine play.
+  if (clamped <= 1950) {
+    const t = (clamped - 1600) / 350; // 0..1
+    const depth = clamped <= 1750 ? 6 : clamped <= 1875 ? 7 : 8;
+    const skillLevel = Math.round(8 + t * 4); // 8..12
+    const movetimeMs = Math.round(340 + t * 140); // 340..480ms
+    const blunderProb = 0.055 - t * 0.025; // 0.055 at 1600 -> 0.037 at 1850 -> 0.030 at 1950
+    const maxCpDrop = Math.round(140 - t * 50); // 140 -> 90 cp (subtle positional/tactical inaccuracies)
+    // MultiPV 3: ~81% top move at 1850, ~14% 2nd line, ~5% 3rd line
+    const w0 = 0.72 + t * 0.12;
+    const w1 = 0.20 - t * 0.08;
+    const w2 = 0.08 - t * 0.04;
     return {
       skillLevel,
       depth,
@@ -250,23 +191,51 @@ export function getBotProfile(rating: number, personality: BotPersonality): BotS
       multiPV: 3,
       blunderProb,
       maxCpDrop,
-      contempt,
+      contempt: Math.round(contempt * 0.8),
       candidateWeights: [w0, w1, w2],
     };
   }
 
-  // 1401..2200: Advanced Club Player to Candidate Master (StockMax 1500 to 2200)
-  const t = (clamped - 1400) / (2200 - 1400); // 0..1
-  const skillLevel = Math.round(10 + t * 6); // 10..16
-  const depth = Math.round(8 + t * 4); // 8..12
-  const movetimeMs = Math.round(430 + t * 220); // 430..650ms
-  const blunderProb = Math.max(0.005, 0.02 * (1 - t));
-  const maxCpDrop = Math.round(90 * (1 - t) + 20);
-  const multiPV = clamped <= 1800 ? 3 : 2;
+  // Realistic Expert / National Master tuning for StockMax 2000 through 2300 (covers 1951..2350)
+  // Stronger depth (8-11), Skill Level (12-16), tighter accuracy with fewer inaccuracies,
+  // but still human-like without playing full-strength Stockfish.
+  if (clamped <= 2350) {
+    const t = (clamped - 1950) / 400; // 0..1
+    const depth = clamped <= 2050 ? 8 : clamped <= 2150 ? 9 : clamped <= 2250 ? 10 : 11;
+    const skillLevel = Math.round(12 + t * 4); // 12..16
+    const movetimeMs = Math.round(480 + t * 220); // 480..700ms
+    const blunderProb = Math.max(0.008, 0.028 - t * 0.020); // 0.028 at 1950 -> 0.008 at 2350
+    const maxCpDrop = Math.round(85 - t * 35); // 85 -> 50 cp
+    const multiPV = clamped <= 2100 ? 3 : 2;
+    const weights =
+      multiPV === 3
+        ? [0.85 + t * 0.06, 0.11 - t * 0.04, 0.04 - t * 0.02]
+        : [0.92 + (t - 0.375) * 0.06, 0.08 - (t - 0.375) * 0.06];
+    return {
+      skillLevel,
+      depth,
+      movetimeMs,
+      multiPV,
+      blunderProb,
+      maxCpDrop,
+      contempt: Math.round(contempt * 0.9),
+      candidateWeights: weights,
+    };
+  }
+
+  // Elite master tuning for StockMax 2400 through 2900 (covers 2351..2999)
+  // High depth (11-14), Skill Level (16-20), movetime (700-1300ms), high positional and tactical precision.
+  const t = (clamped - 2350) / 650; // 0..1
+  const depth = Math.min(14, Math.round(11 + t * 3.5)); // 11..14
+  const skillLevel = Math.min(20, Math.round(16 + t * 4)); // 16..20
+  const movetimeMs = Math.round(700 + t * 600); // 700..1300ms
+  const multiPV = clamped >= 2700 ? 1 : 2;
+  const blunderProb = clamped >= 2600 ? 0 : Math.max(0, 0.006 * (1 - t));
+  const maxCpDrop = Math.round(45 * (1 - t));
   const candidateWeights =
-    multiPV === 3
-      ? [0.86 + t * 0.08, 0.10 - t * 0.05, 0.04 - t * 0.03]
-      : [0.93 + t * 0.07, 0.07 - t * 0.07];
+    multiPV === 1
+      ? [1.0]
+      : [0.96 + t * 0.03, 0.04 - t * 0.03];
 
   return {
     skillLevel,
@@ -330,6 +299,14 @@ function hangsPieceOnSquare(chess: ChessInstance, move: Move): boolean {
     }
   }
   return false;
+}
+
+function getCandidateDrop(
+  turn: 'w' | 'b',
+  topCand: EngineMoveCandidate,
+  cand: EngineMoveCandidate
+): number {
+  return turn === 'w' ? topCand.scoreCp - cand.scoreCp : cand.scoreCp - topCand.scoreCp;
 }
 
 class StockfishEngineService {
@@ -747,125 +724,214 @@ class StockfishEngineService {
     let chosen: EngineMoveCandidate | undefined = candidates[0];
     const legalMoves = chess.moves({ verbose: true });
 
-    // Controlled blunder & missed-tactic chance for low/intermediate Elo bots (400 to 800)
-    const shouldBlunder = profile.blunderProb > 0 && Math.random() < profile.blunderProb;
+    // Tactical sanity guard for bot move selection (specifically 1200–2500):
+    // Never skip obvious free captures / recaptures (e.g. capturing an unprotected Queen like Bxe1 after Qxe1),
+    // forced defenses, or overwhelmingly winning tactics due to MultiPV randomness.
+    // If the top move is better by more than +400 centipawns (4.0 pawns) compared to all other candidate moves,
+    // force the bot to play candidates[0] and bypass MultiPV variance and blundering.
+    const leadOverSecond =
+      candidates.length > 1 ? getCandidateDrop(turn, candidates[0], candidates[1]) : 0;
+    const isOverwhelmingTacticalMove =
+      rating >= 1200 && candidates.length > 1 && leadOverSecond >= 400;
 
-    if (shouldBlunder && legalMoves.length > 1) {
-      // 1. Check if candidates have suboptimal drop lines (missed tactic, dropped pawn/piece)
-      if (candidates.length > 1) {
-        const bestScore = candidates[0].scoreCp;
-        const blunderPool = candidates.slice(1).filter((cand) => {
-          const drop = turn === 'w' ? bestScore - cand.scoreCp : cand.scoreCp - bestScore;
-          return drop >= 80 && drop <= profile.maxCpDrop;
-        });
-
-        if (blunderPool.length > 0) {
-          chosen = blunderPool[Math.floor(Math.random() * blunderPool.length)];
+    if (!isOverwhelmingTacticalMove) {
+      // Sharpness detection for 400–2100 bots so tactical spikes don't make club/expert bots play like 3000+ engines
+      let effectiveBlunderProb = profile.blunderProb;
+      if (rating <= 2100 && candidates.length > 1) {
+        const topMove = legalMoves.find(
+          (m) => `${m.from}${m.to}${m.promotion ?? ''}` === candidates[0].uci
+        );
+        const spread = leadOverSecond;
+        const isSharpPosition =
+          spread >= 120 ||
+          chess.in_check() ||
+          Boolean(topMove && (topMove.captured || topMove.promotion || topMove.san.includes('+')));
+        if (isSharpPosition) {
+          const sharpBonus =
+            rating <= 700
+              ? 0.08
+              : rating <= 1100
+                ? 0.07
+                : rating <= 1600
+                  ? 0.06
+                  : rating <= 1900
+                    ? 0.035
+                    : 0.015;
+          effectiveBlunderProb = Math.min(0.75, profile.blunderProb + sharpBonus);
         }
       }
 
-      // 2. If no candidate had significant eval drop (e.g. all top moves are quiet or opening moves),
-      // look among legal moves for beginner hanging pieces or passive suboptimal moves
-      if (chosen === candidates[0] && rating <= 1200) {
-        const avoidsMate = legalMoves.filter((m) => !allowsInstantMate(chess, m));
-        const legalPool = avoidsMate.length > 0 ? avoidsMate : legalMoves;
+      // Controlled blunder & missed-tactic chance for low/intermediate Elo bots
+      const shouldBlunder = effectiveBlunderProb > 0 && Math.random() < effectiveBlunderProb;
 
-        // Try hanging a piece or pawn (typical 400-700 blunder, occasional 800-1000 slip, rare 1100-1200)
-        const hangingMoves = legalPool.filter((m) => hangsPieceOnSquare(chess, m));
-        const hangPieceChance =
-          rating <= 500
-            ? 0.70
-            : rating <= 700
-              ? 0.45
-              : rating <= 800
-                ? 0.25
-                : rating <= 1000
-                  ? 0.12
-                  : 0.05;
+      if (shouldBlunder && legalMoves.length > 1) {
+        // 1. Check if candidates have suboptimal drop lines (inaccuracy, missed tactic, dropped pawn/piece)
+        if (candidates.length > 1) {
+          const minDrop =
+            rating <= 700
+              ? 60
+              : rating <= 1100
+                ? 65
+                : rating <= 1600
+                  ? 45
+                  : rating <= 1950
+                    ? 35
+                    : rating <= 2300
+                      ? 25
+                      : 20;
+          const blunderPool = candidates.slice(1).filter((cand) => {
+            const drop = getCandidateDrop(turn, candidates[0], cand);
+            return drop >= minDrop && drop <= profile.maxCpDrop;
+          });
 
-        if (hangingMoves.length > 0 && Math.random() < hangPieceChance) {
-          const m = hangingMoves[Math.floor(Math.random() * hangingMoves.length)];
-          const uci = `${m.from}${m.to}${m.promotion ?? ''}`;
-          chosen = {
-            uci,
-            from: m.from as Square,
-            to: m.to as Square,
-            promotion: m.promotion,
-            scoreCp: candidates[0] ? candidates[0].scoreCp - (turn === 'w' ? 240 : -240) : 0,
-            mate: null,
-            pv: [uci],
-          };
-        } else {
-          // Passive or suboptimal non-#1 legal move
-          const nonBest = legalPool.filter(
-            (m) => `${m.from}${m.to}${m.promotion ?? ''}` !== candidates[0]?.uci
-          );
-          if (nonBest.length > 0) {
-            const m = nonBest[Math.floor(Math.random() * nonBest.length)];
-            const uci = `${m.from}${m.to}${m.promotion ?? ''}`;
-            chosen = {
-              uci,
-              from: m.from as Square,
-              to: m.to as Square,
-              promotion: m.promotion,
-              scoreCp: candidates[0] ? candidates[0].scoreCp - (turn === 'w' ? 160 : -160) : 0,
-              mate: null,
-              pv: [uci],
-            };
+          if (blunderPool.length > 0) {
+            chosen = blunderPool[Math.floor(Math.random() * blunderPool.length)];
           }
         }
-      }
-    } else if (candidates.length > 1) {
-      // Weighted candidate selection away from #1 for lower-rated bots
-      if (profile.candidateWeights && profile.candidateWeights.length > 1) {
-        const count = Math.min(candidates.length, profile.candidateWeights.length);
-        const weights = profile.candidateWeights.slice(0, count);
 
-        // Personality subtle weighting
-        if (personality === 'aggressive' || personality === 'solid') {
-          for (let i = 0; i < count; i++) {
-            const cand = candidates[i];
-            const lm = legalMoves.find((m) => `${m.from}${m.to}${m.promotion ?? ''}` === cand.uci);
-            if (lm) {
-              if (personality === 'aggressive' && (lm.captured || lm.san.includes('+'))) {
-                weights[i] *= 1.35;
-              } else if (personality === 'solid' && (lm.flags.includes('k') || lm.flags.includes('q'))) {
-                weights[i] *= 1.35;
+        // 2. If no candidate had significant eval drop (e.g. all top moves are quiet or opening moves),
+        // look among legal moves for hanging pieces or passive suboptimal moves
+        if (chosen === candidates[0] && rating <= 1900) {
+          if (rating <= 1600) {
+            const avoidsMate = legalMoves.filter((m) => !allowsInstantMate(chess, m));
+            const legalPool = avoidsMate.length > 0 ? avoidsMate : legalMoves;
+
+            // Try hanging a piece or pawn (frequent 400–700, occasional 800–1100, rare 1200–1600)
+            const hangingMoves = legalPool.filter((m) => hangsPieceOnSquare(chess, m));
+            const hangPieceChance =
+              rating <= 550
+                ? 0.78
+                : rating <= 700
+                  ? 0.55
+                  : rating <= 900
+                    ? 0.30
+                    : rating <= 1100
+                      ? 0.16
+                      : rating <= 1300
+                        ? 0.06
+                        : rating <= 1500
+                          ? 0.025
+                          : 0.01;
+
+            if (hangingMoves.length > 0 && Math.random() < hangPieceChance) {
+              const m = hangingMoves[Math.floor(Math.random() * hangingMoves.length)];
+              const uci = `${m.from}${m.to}${m.promotion ?? ''}`;
+              chosen = {
+                uci,
+                from: m.from as Square,
+                to: m.to as Square,
+                promotion: m.promotion,
+                scoreCp: candidates[0] ? candidates[0].scoreCp - (turn === 'w' ? 240 : -240) : 0,
+                mate: null,
+                pv: [uci],
+              };
+            } else if (rating <= 1200 || candidates.length === 1) {
+              // Passive or suboptimal non-#1 legal move (for 1201–1600, prefer non-hanging quiet slips)
+              const nonBest = legalPool.filter(
+                (m) => `${m.from}${m.to}${m.promotion ?? ''}` !== candidates[0]?.uci
+              );
+              const safeNonBest =
+                rating > 1100 ? nonBest.filter((m) => !hangsPieceOnSquare(chess, m)) : nonBest;
+              const pool = safeNonBest.length > 0 ? safeNonBest : nonBest;
+              if (pool.length > 0) {
+                const m = pool[Math.floor(Math.random() * pool.length)];
+                const uci = `${m.from}${m.to}${m.promotion ?? ''}`;
+                chosen = {
+                  uci,
+                  from: m.from as Square,
+                  to: m.to as Square,
+                  promotion: m.promotion,
+                  scoreCp: candidates[0] ? candidates[0].scoreCp - (turn === 'w' ? 160 : -160) : 0,
+                  mate: null,
+                  pv: [uci],
+                };
+              }
+            } else {
+              // For 1201–1600, pick a non-#1 MultiPV candidate to introduce natural inaccuracy without hanging pieces blindly
+              const safeAltPool = candidates.slice(1).filter((cand) => {
+                const drop = getCandidateDrop(turn, candidates[0], cand);
+                return drop <= profile.maxCpDrop;
+              });
+              if (safeAltPool.length > 0) {
+                chosen = safeAltPool[Math.floor(Math.random() * safeAltPool.length)];
+              }
+            }
+          } else {
+            // For 1601–1900: NEVER hang pieces blindly. Pick a secondary MultiPV candidate line to introduce human inaccuracy
+            const safeAltPool = candidates.slice(1).filter((cand) => {
+              const drop = getCandidateDrop(turn, candidates[0], cand);
+              return drop <= profile.maxCpDrop;
+            });
+            if (safeAltPool.length > 0) {
+              chosen = safeAltPool[Math.floor(Math.random() * safeAltPool.length)];
+            }
+          }
+        }
+      } else if (candidates.length > 1) {
+        // Weighted candidate selection away from #1 for lower-rated bots
+        if (profile.candidateWeights && profile.candidateWeights.length > 1) {
+          const count = Math.min(candidates.length, profile.candidateWeights.length);
+          const weights = profile.candidateWeights.slice(0, count);
+
+          // Tactical sanity guard for candidate selection (specifically 1200–2500):
+          // Candidate move variance should ONLY choose between moves within human positional/tactical bounds (<= 250 cp drop).
+          // Moves that drop more than 250 cp (such as missing a tactic or hanging a piece) have their weight set to 0.
+          if (rating >= 1200) {
+            for (let i = 1; i < count; i++) {
+              const candDrop = getCandidateDrop(turn, candidates[0], candidates[i]);
+              if (candDrop > 250) {
+                weights[i] = 0;
               }
             }
           }
-        }
 
-        const sumWeight = weights.reduce((a, b) => a + b, 0);
-        if (sumWeight > 0) {
-          const roll = Math.random();
-          let cumulative = 0;
-          let pickedIdx = 0;
-          for (let i = 0; i < count; i++) {
-            cumulative += weights[i] / sumWeight;
-            if (roll <= cumulative) {
-              pickedIdx = i;
-              break;
+          // Personality subtle weighting
+          if (personality === 'aggressive' || personality === 'solid') {
+            for (let i = 0; i < count; i++) {
+              if (weights[i] === 0) continue;
+              const cand = candidates[i];
+              const lm = legalMoves.find((m) => `${m.from}${m.to}${m.promotion ?? ''}` === cand.uci);
+              if (lm) {
+                if (personality === 'aggressive' && (lm.captured || lm.san.includes('+'))) {
+                  weights[i] *= 1.35;
+                } else if (personality === 'solid' && (lm.flags.includes('k') || lm.flags.includes('q'))) {
+                  weights[i] *= 1.35;
+                }
+              }
             }
           }
-          chosen = candidates[pickedIdx];
-        }
-      } else if (personality !== 'balanced' && rating < 3000) {
-        // Slight personality flavor for intermediate bots when top two moves are close (within 20cp)
-        const top = candidates[0];
-        const alt = candidates[1];
-        const drop = turn === 'w' ? top.scoreCp - alt.scoreCp : alt.scoreCp - top.scoreCp;
-        if (drop >= 0 && drop <= 20) {
-          const altMove = legalMoves.find(
-            (m) => `${m.from}${m.to}${m.promotion ?? ''}` === alt.uci
-          );
-          if (altMove) {
-            const isAggressiveMove = Boolean(altMove.captured || altMove.san.includes('+'));
-            const isSolidMove = Boolean(altMove.flags.includes('k') || altMove.flags.includes('q'));
-            if (personality === 'aggressive' && isAggressiveMove) {
-              chosen = alt;
-            } else if (personality === 'solid' && isSolidMove) {
-              chosen = alt;
+
+          const sumWeight = weights.reduce((a, b) => a + b, 0);
+          if (sumWeight > 0) {
+            const roll = Math.random();
+            let cumulative = 0;
+            let pickedIdx = 0;
+            for (let i = 0; i < count; i++) {
+              cumulative += weights[i] / sumWeight;
+              if (roll <= cumulative) {
+                pickedIdx = i;
+                break;
+              }
+            }
+            chosen = candidates[pickedIdx];
+          }
+        } else if (personality !== 'balanced' && rating < 3000) {
+          // Slight personality flavor for intermediate bots when top two moves are close (within 20cp)
+          const top = candidates[0];
+          const alt = candidates[1];
+          const drop = getCandidateDrop(turn, top, alt);
+          if (drop >= 0 && drop <= 20) {
+            const altMove = legalMoves.find(
+              (m) => `${m.from}${m.to}${m.promotion ?? ''}` === alt.uci
+            );
+            if (altMove) {
+              const isAggressiveMove = Boolean(altMove.captured || altMove.san.includes('+'));
+              const isSolidMove = Boolean(altMove.flags.includes('k') || altMove.flags.includes('q'));
+              if (personality === 'aggressive' && isAggressiveMove) {
+                chosen = alt;
+              } else if (personality === 'solid' && isSolidMove) {
+                chosen = alt;
+              }
             }
           }
         }
